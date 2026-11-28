@@ -1,0 +1,26 @@
+# Divestan — Unreal generated + local content
+Binaries/
+DerivedDataCache/
+Intermediate/
+Saved/
+.vs/
+.vscode/
+*.sln
+*.suo
+*.user
+*.VC.db
+*.opensdf
+*.sdf
+
+# Large / machine-local content
+ArtSource/*.wav
+ArtSource/*.png
+Content/Divestan/RawSource/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Don't commit local saves / logs
+Saved/Logs/
+Saved/SaveGames/
