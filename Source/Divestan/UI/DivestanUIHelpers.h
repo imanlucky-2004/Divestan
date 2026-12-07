@@ -105,6 +105,7 @@ namespace DivestanUI
 		{
 			Slot->SetPadding(FMargin(0.f, Padding * 0.5f));
 			Slot->SetHorizontalAlignment(HAlign_Fill);
+			Slot->SetVerticalAlignment(VAlign_Top);
 		}
 	}
 

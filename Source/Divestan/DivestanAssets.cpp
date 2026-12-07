@@ -1,10 +1,12 @@
-#include "DivestanAssets.h"
+﻿#include "DivestanAssets.h"
 
 #include "Materials/MaterialInterface.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Engine/StaticMesh.h"
 #include "Sound/SoundBase.h"
-#include "Fonts/FontFace.h"
+#include "Engine/FontFace.h"
+#include "Engine/Font.h"
+#include "Fonts/CompositeFont.h"
 #include "Styling/CoreStyle.h"
 #include "Divestan.h"
 
@@ -87,30 +89,69 @@ UFontFace* UDivestanAssets::PersianFontFace()
 
 	for (const TCHAR* Path : Candidates)
 	{
-		if (UFontFace* Face = LoadCached<UFontFace>(Path))
+		UFontFace* Face = LoadCached<UFontFace>(Path);
+		if (Face)
 		{
 			return Face;
 		}
 	}
+	UE_LOG(LogDivestan, Error, TEXT("Persian font face not found; falling back to engine font."));
 	return nullptr;
+}
+
+namespace
+{
+	UFont* BuildCompositeFont(UFontFace* Face)
+	{
+		if (!Face)
+		{
+			return nullptr;
+		}
+
+		UFont* Font = NewObject<UFont>(GetTransientPackage(), NAME_None, RF_Transient);
+		Font->FontCacheType = EFontCacheType::Runtime;
+
+		FTypefaceEntry Entry;
+		Entry.Name = TEXT("Regular");
+		Entry.Font = FFontData(Face);
+		Font->GetMutableInternalCompositeFont().DefaultTypeface.Fonts.Add(Entry);
+		return Font;
+	}
 }
 
 FSlateFontInfo UDivestanAssets::PersianFont(float Size, bool bBold)
 {
+	static UFont* RegularFont = nullptr;
+	static UFont* BoldFont = nullptr;
+
+	UFontFace* Face = nullptr;
 	if (bBold)
 	{
-		if (UFontFace* Bold = LoadCached<UFontFace>(TEXT("/Game/Divestan/UI/Fonts/Vazirmatn-Bold.Vazirmatn-Bold")))
+		Face = LoadCached<UFontFace>(TEXT("/Game/Divestan/UI/Fonts/Vazirmatn-Bold.Vazirmatn-Bold"));
+	}
+	if (!Face)
+	{
+		Face = PersianFontFace();
+	}
+
+	if (Face)
+	{
+		UFont*& Cache = bBold ? BoldFont : RegularFont;
+		if (!Cache)
 		{
-			return FSlateFontInfo(Bold, Size);
+			Cache = BuildCompositeFont(Face);
+			if (Cache)
+			{
+				Cache->AddToRoot();
+			}
+		}
+		if (Cache)
+		{
+			return FSlateFontInfo(Cache, Size, TEXT("Regular"));
 		}
 	}
 
-	if (UFontFace* Face = PersianFontFace())
-	{
-		return FSlateFontInfo(Face, Size);
-	}
-
-	// Last-resort fallback: engine font. Persian glyphs will be missing, but the
-	// game remains readable in Latin until the content pipeline imports the font.
+	// Last-resort fallback: engine font (Persian glyphs will be missing).
 	return FCoreStyle::GetDefaultFontStyle("Regular", FMath::Max(8.f, Size));
 }
+

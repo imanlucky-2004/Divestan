@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 #include "CoreMinimal.h"
 #include "Blueprint/UserWidget.h"
@@ -13,7 +13,7 @@ class DIVESTAN_API UDivestanPauseWidget : public UUserWidget
 {
 	GENERATED_BODY()
 public:
-	virtual void NativeConstruct() override;
+	virtual void NativeOnInitialized() override;
 
 	UFUNCTION() void OnResume();
 	UFUNCTION() void OnSave();
@@ -31,7 +31,7 @@ class DIVESTAN_API UDivestanInventoryWidget : public UUserWidget
 {
 	GENERATED_BODY()
 public:
-	virtual void NativeConstruct() override;
+	virtual void NativeOnInitialized() override;
 
 	UFUNCTION() void OnUseMedicine();
 	UFUNCTION() void OnUseBattery();
@@ -49,7 +49,7 @@ class DIVESTAN_API UDivestanNoteWidget : public UUserWidget
 {
 	GENERATED_BODY()
 public:
-	virtual void NativeConstruct() override;
+	virtual void NativeOnInitialized() override;
 
 	void SetContent(const FText& InTitle, const FText& InBody);
 
@@ -67,7 +67,7 @@ class DIVESTAN_API UDivestanDeathWidget : public UUserWidget
 {
 	GENERATED_BODY()
 public:
-	virtual void NativeConstruct() override;
+	virtual void NativeOnInitialized() override;
 
 	void SetCause(const FText& InCause);
 
@@ -86,7 +86,7 @@ class DIVESTAN_API UDivestanMainMenuWidget : public UUserWidget
 {
 	GENERATED_BODY()
 public:
-	virtual void NativeConstruct() override;
+	virtual void NativeOnInitialized() override;
 
 	UFUNCTION() void OnNewGame();
 	UFUNCTION() void OnContinue();
@@ -102,7 +102,7 @@ class DIVESTAN_API UDivestanSettingsWidget : public UUserWidget
 {
 	GENERATED_BODY()
 public:
-	virtual void NativeConstruct() override;
+	virtual void NativeOnInitialized() override;
 
 	UFUNCTION() void OnClose();
 

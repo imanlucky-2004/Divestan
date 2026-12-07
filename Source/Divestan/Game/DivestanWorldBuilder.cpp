@@ -14,6 +14,7 @@
 #include "Divestan.h"
 
 #include "Components/StaticMeshComponent.h"
+#include "Components/BoxComponent.h"
 #include "Components/PointLightComponent.h"
 #include "Components/SceneComponent.h"
 #include "Components/AudioComponent.h"
@@ -27,7 +28,7 @@
 #include "Engine/ExponentialHeightFog.h"
 #include "Engine/PostProcessVolume.h"
 #include "Engine/StaticMesh.h"
-#include "Engine/PlayerStart.h"
+#include "GameFramework/PlayerStart.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Materials/MaterialInterface.h"
 #include "EngineUtils.h"
@@ -424,7 +425,7 @@ void ADivestanWorldBuilder::BuildLaneProps()
 	// Barrels and crates
 	for (int32 i = 0; i < 7; ++i)
 	{
-		const FVector P(FMath::FRandRange(-2600.f, 2600.f), (i % 2 ? 1.f : -1.f) * FMath::FRandRange(330.f, 420.f), 55.f);
+		const FVector P(FMath::FRandRange(-2200.f, 2600.f), (i % 2 ? 1.f : -1.f) * FMath::FRandRange(330.f, 420.f), 55.f);
 		AddMesh(UDivestanAssets::Cylinder(), P, FVector(0.38f, 0.38f, 0.8f), FRotator::ZeroRotator,
 			FLinearColor(0.09f, 0.065f, 0.04f), true);
 	}
@@ -561,7 +562,8 @@ void ADivestanWorldBuilder::SpawnGameplayProps()
 		return;
 	}
 
-	// ---- Houses ----------------------------------------------------------	struct FHouseDef
+	// ---- Houses ----------------------------------------------------------
+	struct FHouseDef
 	{
 		FVector Center;
 		FVector2D Size;
@@ -717,7 +719,7 @@ void ADivestanWorldBuilder::SpawnCreature()
 		return;
 	}
 
-	TSubclassOf<ADivestanCreatureBase> Class = CreatureClass ? CreatureClass : ADivestanCreatureBase::StaticClass();
+	UClass* Class = CreatureClass ? CreatureClass.Get() : ADivestanCreatureBase::StaticClass();
 
 	FTransform SpawnTransform(FRotator(0.f, 180.f, 0.f), FVector(2350.f, 140.f, 130.f));
 	ADivestanCreatureBase* Creature = World->SpawnActorDeferred<ADivestanCreatureBase>(Class, SpawnTransform, this, nullptr,

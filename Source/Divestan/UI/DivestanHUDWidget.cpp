@@ -17,12 +17,13 @@
 
 using namespace DivestanUI;
 
-void UDivestanHUDWidget::NativeConstruct()
+void UDivestanHUDWidget::NativeOnInitialized()
 {
-	Super::NativeConstruct();
+	Super::NativeOnInitialized();
 
 	UCanvasPanel* Root = WidgetTree->ConstructWidget<UCanvasPanel>(UCanvasPanel::StaticClass(), TEXT("HUDRoot"));
 	WidgetTree->RootWidget = Root;
+
 
 	// --- Damage vignette ---------------------------------------------------
 	DamageVignette = WidgetTree->ConstructWidget<UBorder>(UBorder::StaticClass(), TEXT("DamageVignette"));
@@ -30,12 +31,21 @@ void UDivestanHUDWidget::NativeConstruct()
 	DamageVignette->SetPadding(FMargin(0.f));
 	DamageVignette->SetVisibility(ESlateVisibility::HitTestInvisible);
 	{
-		UCanvasPanelSlot* Slot = Root->AddChildToCanvas(DamageVignette);
-		Slot->SetAnchors(FAnchors(0.f, 0.f, 1.f, 1.f));
-		Slot->SetOffsets(FMargin(0.f));
+		UCanvasPanelSlot* VignetteSlot = Root->AddChildToCanvas(DamageVignette);
+		VignetteSlot->SetAnchors(FAnchors(0.f, 0.f, 1.f, 1.f));
+		VignetteSlot->SetOffsets(FMargin(0.f));
 	}
 
-	// --- Vitals (bottom right) --------------------------------------------
+	auto Stretch = [this, Root](UWidget* W, const FAnchors& A, const FMargin& M)
+	{
+		UCanvasPanelSlot* S = Root->AddChildToCanvas(W);
+		S->SetAnchors(A);
+		S->SetOffsets(M);
+		S->SetAlignment(FVector2D(0.f, 0.f));
+		S->SetAutoSize(false);
+	};
+
+	// --- Vitals (bottom right region) -------------------------------------
 	UVerticalBox* Vitals = WidgetTree->ConstructWidget<UVerticalBox>(UVerticalBox::StaticClass(), TEXT("Vitals"));
 
 	AddBox(Vitals, MakeText(WidgetTree, NSLOCTEXT("DivestanHUD", "Health", "سلامت"), 15.f, FLinearColor(0.72f, 0.68f, 0.56f), ETextJustify::Right, true), 0.f);
@@ -51,21 +61,14 @@ void UDivestanHUDWidget::NativeConstruct()
 	HealthText = MakeText(WidgetTree, FText::GetEmpty(), 14.f, FLinearColor(0.80f, 0.76f, 0.64f));
 	AddBox(Vitals, HealthText, 2.f);
 
-	HintText = MakeText(WidgetTree,
-		NSLOCTEXT("DivestanHUD", "Hint", "Shift دویدن · Ctrl خم‌شدن · Alt گام آرام · E تعامل · F چراغ‌قوه · Tab کیف · Q پرتاب"),
-		12.f, FLinearColor(0.55f, 0.52f, 0.45f, 0.85f));
-	AddBox(Vitals, HintText, 4.f);
+	Stretch(Vitals, FAnchors(0.60f, 0.72f, 1.f, 0.92f), FMargin(0.f, 0.f, -40.f, 0.f));
 
-	PlaceOnCanvas(Root, Vitals, FAnchors(1.f, 1.f), FVector2D(1.f, 1.f), FVector2D(-34.f, -26.f));
-
-	// --- Battery (top right) ----------------------------------------------
+	// --- Battery (top right region) ---------------------------------------
 	BatteryText = MakeText(WidgetTree, NSLOCTEXT("DivestanHUD", "BatteryDefault", "چراغ‌قوه: خاموش"), 16.f,
 		FLinearColor(0.92f, 0.80f, 0.45f), ETextJustify::Right, true);
-	PlaceOnCanvas(Root, BatteryText, FAnchors(1.f, 0.f), FVector2D(1.f, 0.f), FVector2D(-36.f, 26.f));
+	Stretch(BatteryText, FAnchors(0.60f, 0.f, 1.f, 0.08f), FMargin(0.f, 22.f, -40.f, 0.f));
 
-	// --- Objective (top right) --------------------------------------------
-	USizeBox* ObjectiveSize = WidgetTree->ConstructWidget<USizeBox>(USizeBox::StaticClass());
-	ObjectiveSize->SetWidthOverride(380.f);
+	// --- Objective (top right region) -------------------------------------
 	{
 		UBorder* Panel = MakePanel(WidgetTree, FLinearColor(0.015f, 0.015f, 0.02f, 0.72f));
 		UVerticalBox* Box = WidgetTree->ConstructWidget<UVerticalBox>(UVerticalBox::StaticClass());
@@ -76,33 +79,27 @@ void UDivestanHUDWidget::NativeConstruct()
 			17.f, FLinearColor(0.88f, 0.83f, 0.70f));
 		AddBox(Box, ObjectiveText, 2.f);
 		Panel->AddChild(Box);
-		ObjectiveSize->AddChild(Panel);
+		Stretch(Panel, FAnchors(0.56f, 0.09f, 1.f, 0.36f), FMargin(0.f, 0.f, -40.f, 0.f));
 	}
-	PlaceOnCanvas(Root, ObjectiveSize, FAnchors(1.f, 0.f), FVector2D(1.f, 0.f), FVector2D(-36.f, 62.f));
 
 	// --- Crosshair ---------------------------------------------------------
 	UTextBlock* Dot = MakeText(WidgetTree, FText::FromString(TEXT("•")), 22.f,
 		FLinearColor(0.85f, 0.82f, 0.72f, 0.45f), ETextJustify::Center);
-	PlaceOnCanvas(Root, Dot, FAnchors(0.5f, 0.5f), FVector2D(0.5f, 0.5f), FVector2D(0.f, 0.f));
+	Stretch(Dot, FAnchors(0.49f, 0.49f, 0.51f, 0.51f), FMargin(0.f));
 
 	// --- Interaction prompt ------------------------------------------------
 	PromptPanel = MakePanel(WidgetTree, FLinearColor(0.f, 0.f, 0.f, 0.62f));
 	PromptText = MakeText(WidgetTree, FText::GetEmpty(), 17.f, FLinearColor(0.95f, 0.90f, 0.76f), ETextJustify::Center);
 	PromptPanel->AddChild(PromptText);
 	PromptPanel->SetVisibility(ESlateVisibility::Collapsed);
-	PlaceOnCanvas(Root, PromptPanel, FAnchors(0.5f, 0.5f), FVector2D(0.5f, 0.f), FVector2D(0.f, 78.f));
+	Stretch(PromptPanel, FAnchors(0.32f, 0.55f, 0.68f, 0.65f), FMargin(0.f));
 
 	// --- Subtitles ---------------------------------------------------------
-	USizeBox* SubtitleSize = WidgetTree->ConstructWidget<USizeBox>(USizeBox::StaticClass());
-	SubtitleSize->SetWidthOverride(920.f);
-	{
-		SubtitlePanel = MakePanel(WidgetTree, FLinearColor(0.01f, 0.01f, 0.012f, 0.78f));
-		SubtitleText = MakeText(WidgetTree, FText::GetEmpty(), 19.f, FLinearColor(0.93f, 0.89f, 0.78f), ETextJustify::Center);
-		SubtitlePanel->AddChild(SubtitleText);
-		SubtitlePanel->SetVisibility(ESlateVisibility::Collapsed);
-		SubtitleSize->AddChild(SubtitlePanel);
-	}
-	PlaceOnCanvas(Root, SubtitleSize, FAnchors(0.5f, 1.f), FVector2D(0.5f, 1.f), FVector2D(0.f, -54.f));
+	SubtitlePanel = MakePanel(WidgetTree, FLinearColor(0.01f, 0.01f, 0.012f, 0.78f));
+	SubtitleText = MakeText(WidgetTree, FText::GetEmpty(), 19.f, FLinearColor(0.93f, 0.89f, 0.78f), ETextJustify::Center);
+	SubtitlePanel->AddChild(SubtitleText);
+	SubtitlePanel->SetVisibility(ESlateVisibility::Collapsed);
+	Stretch(SubtitlePanel, FAnchors(0.12f, 0.84f, 0.88f, 0.97f), FMargin(0.f));
 
 	SetObjective(NSLOCTEXT("DivestanHUD", "ObjectiveStart", "از جادهٔ خاکی به روستای خاموش برو."));
 }

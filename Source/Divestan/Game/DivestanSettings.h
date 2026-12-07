@@ -23,9 +23,9 @@ struct FDivestanSettings
 	GENERATED_BODY()
 
 	UPROPERTY() EDivestanGraphicsPreset Preset = EDivestanGraphicsPreset::Medium;
-	UPROPERTY() int32 ResolutionX = 1280;
-	UPROPERTY() int32 ResolutionY = 720;
-	UPROPERTY() bool bFullscreen = false;
+	UPROPERTY() int32 ResolutionX = 1536;
+	UPROPERTY() int32 ResolutionY = 864;
+	UPROPERTY() bool bFullscreen = true;
 	UPROPERTY() bool bVSync = false;
 	UPROPERTY() int32 FrameLimit = 60;
 	UPROPERTY() float MouseSensitivity = 1.f;

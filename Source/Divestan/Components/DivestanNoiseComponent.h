@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 #include "CoreMinimal.h"
 #include "Components/ActorComponent.h"
@@ -53,7 +53,7 @@ public:
 
 private:
 	void UpdateSurface();
-	float ComputeMovementLoudness(float Speed, bool bCrouching) const;
+	float ComputeMovementLoudness(float Speed, bool bCrouching);
 	void PlayFootstep(float Loudness);
 
 	UPROPERTY()

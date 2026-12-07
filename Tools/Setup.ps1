@@ -21,9 +21,9 @@ $Engine = Find-UnrealEngine -Hint $EnginePath
 if (-not $Engine) {
     Write-Host ""
     Write-Host "Unreal Engine was not found." -ForegroundColor Yellow
-    Write-Host "Install Unreal Engine 5.4 (or 5.5+) from the Epic Games Launcher, targeting drive M:." -ForegroundColor Yellow
+    Write-Host "Install Unreal Engine 5.8.x (a compiled installed build is already present on M:)." -ForegroundColor Yellow
     Write-Host "Estimated space: engine 45-60 GB + project derived data 15-30 GB + package 5-8 GB."
-    Write-Host "Then re-run this script with: -EnginePath 'M:\Epic Games\UE_5.4'"
+    Write-Host "Then re-run this script with: -EnginePath 'M:\Unreal.Engine-v5.8.4-Compiled_www.P30Day.ir\UE_5.8'"
     exit 2
 }
 
@@ -41,9 +41,13 @@ if (-not (Test-MsvcToolchain)) {
 $Generate = Join-Path $Engine "Engine\Build\BatchFiles\GenerateProjectFiles.bat"
 $Build = Join-Path $Engine "Engine\Build\BatchFiles\Build.bat"
 
-Write-Host "Generating project files..." -ForegroundColor Cyan
-& $Generate "$UProject" -game -rocket -progress
-if ($LASTEXITCODE -ne 0) { throw "GenerateProjectFiles failed ($LASTEXITCODE)" }
+if (Test-Path $Generate) {
+    Write-Host "Generating project files..." -ForegroundColor Cyan
+    & $Generate "$UProject" -game -rocket -progress
+    if ($LASTEXITCODE -ne 0) { throw "GenerateProjectFiles failed ($LASTEXITCODE)" }
+} else {
+    Write-Host "Installed build detected (no GenerateProjectFiles.bat); skipping." -ForegroundColor Yellow
+}
 
 Write-Host "Compiling DivestanEditor (Development)..." -ForegroundColor Cyan
 & $Build DivestanEditor Win64 Development "$UProject" -waitmutex

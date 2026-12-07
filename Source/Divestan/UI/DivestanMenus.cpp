@@ -66,7 +66,7 @@ namespace
 		AddBox(Box, MakeSpacer(Tree, 14.f), 0.f);
 	}
 
-	UButton* MakeCycleRow(UTextBlock*& OutValue, UVerticalBox* Parent, UWidgetTree* Tree, const FText& Label, float ValueWidth = 190.f)
+	UButton* MakeCycleRow(TObjectPtr<UTextBlock>& OutValue, UVerticalBox* Parent, UWidgetTree* Tree, const FText& Label, float ValueWidth = 190.f)
 	{
 		UHorizontalBox* Row = Tree->ConstructWidget<UHorizontalBox>(UHorizontalBox::StaticClass());
 
@@ -106,9 +106,9 @@ namespace
 // ---------------------------------------------------------------------------
 // Pause
 // ---------------------------------------------------------------------------
-void UDivestanPauseWidget::NativeConstruct()
+void UDivestanPauseWidget::NativeOnInitialized()
 {
-	Super::NativeConstruct();
+	Super::NativeOnInitialized();
 	UCanvasPanel* Root = BuildScrim(this);
 
 	UVerticalBox* Box = nullptr;
@@ -186,9 +186,9 @@ void UDivestanPauseWidget::OnQuit()
 // ---------------------------------------------------------------------------
 // Inventory
 // ---------------------------------------------------------------------------
-void UDivestanInventoryWidget::NativeConstruct()
+void UDivestanInventoryWidget::NativeOnInitialized()
 {
-	Super::NativeConstruct();
+	Super::NativeOnInitialized();
 	UCanvasPanel* Root = BuildScrim(this);
 
 	UVerticalBox* Box = nullptr;
@@ -322,9 +322,9 @@ void UDivestanInventoryWidget::OnClose()
 // ---------------------------------------------------------------------------
 // Note
 // ---------------------------------------------------------------------------
-void UDivestanNoteWidget::NativeConstruct()
+void UDivestanNoteWidget::NativeOnInitialized()
 {
-	Super::NativeConstruct();
+	Super::NativeOnInitialized();
 	UCanvasPanel* Root = BuildScrim(this);
 
 	UVerticalBox* Box = nullptr;
@@ -380,9 +380,9 @@ void UDivestanNoteWidget::OnClose()
 // ---------------------------------------------------------------------------
 // Death
 // ---------------------------------------------------------------------------
-void UDivestanDeathWidget::NativeConstruct()
+void UDivestanDeathWidget::NativeOnInitialized()
 {
-	Super::NativeConstruct();
+	Super::NativeOnInitialized();
 	UCanvasPanel* Root = BuildScrim(this);
 
 	UVerticalBox* Box = nullptr;
@@ -460,9 +460,9 @@ void UDivestanDeathWidget::OnQuit()
 // ---------------------------------------------------------------------------
 // Main menu
 // ---------------------------------------------------------------------------
-void UDivestanMainMenuWidget::NativeConstruct()
+void UDivestanMainMenuWidget::NativeOnInitialized()
 {
-	Super::NativeConstruct();
+	Super::NativeOnInitialized();
 	UCanvasPanel* Root = BuildScrim(this);
 
 	UVerticalBox* Box = nullptr;
@@ -540,9 +540,9 @@ void UDivestanMainMenuWidget::OnQuit()
 // ---------------------------------------------------------------------------
 // Settings
 // ---------------------------------------------------------------------------
-void UDivestanSettingsWidget::NativeConstruct()
+void UDivestanSettingsWidget::NativeOnInitialized()
 {
-	Super::NativeConstruct();
+	Super::NativeOnInitialized();
 
 	if (const UDivestanSaveSubsystem* Save = GetGameInstance() ? GetGameInstance()->GetSubsystem<UDivestanSaveSubsystem>() : nullptr)
 	{

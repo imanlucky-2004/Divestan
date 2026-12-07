@@ -4,10 +4,13 @@
 #include "DivestanPlayerController.h"
 #include "DivestanWorldBuilder.h"
 #include "DivestanSaveSubsystem.h"
+#include "DivestanSaveGame.h"
 #include "DivestanSettings.h"
 #include "Divestan.h"
 
 #include "EngineUtils.h"
+#include "Misc/CommandLine.h"
+#include "Engine/Engine.h"
 #include "Engine/World.h"
 #include "GameFramework/PlayerStart.h"
 #include "Kismet/GameplayStatics.h"
@@ -15,6 +18,9 @@
 
 ADivestanGameMode::ADivestanGameMode()
 {
+	PrimaryActorTick.bCanEverTick = true;
+	PrimaryActorTick.bStartWithTickEnabled = true;
+
 	DefaultPawnClass = ADivestanCharacter::StaticClass();
 	PlayerControllerClass = ADivestanPlayerController::StaticClass();
 	bStartPlayersAsSpectators = false;
@@ -29,6 +35,14 @@ void ADivestanGameMode::BeginPlay()
 	if (Save)
 	{
 		UDivestanSettingsLibrary::ApplyAll(Save->GetSettings());
+
+		FString PresetOverride;
+		if (FParse::Value(FCommandLine::Get(), TEXT("DivestanPreset="), PresetOverride))
+		{
+			const int32 PresetIndex = FMath::Clamp(FCString::Atoi(*PresetOverride), 0, 4);
+			UDivestanSettingsLibrary::ApplyGraphicsPreset(static_cast<EDivestanGraphicsPreset>(PresetIndex));
+			UE_LOG(LogDivestan, Log, TEXT("Preset override -> %d"), PresetIndex);
+		}
 		Save->OnSaveNotice.AddDynamic(this, &ADivestanGameMode::HandleSaveNotice);
 
 		if (Save->HasLoadedState() && Save->GetLoadedState() && !Save->GetLoadedState()->ObjectiveText.IsEmpty())
@@ -152,6 +166,21 @@ void ADivestanGameMode::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
 
+	if (FParse::Param(FCommandLine::Get(), TEXT("DivestanStats")))
+	{
+		StatsAccumulator += DeltaSeconds;
+		++StatsFrames;
+		StatsWorstFrameMs = FMath::Max(StatsWorstFrameMs, DeltaSeconds * 1000.f);
+		if (StatsAccumulator >= 5.f)
+		{
+			const float AvgMs = (StatsAccumulator * 1000.f) / FMath::Max(1, StatsFrames);
+			UE_LOG(LogDivestan, Log, TEXT("STATS frames=%d avg_ms=%.2f avg_fps=%.1f worst_ms=%.2f"), StatsFrames, AvgMs, 1000.f / FMath::Max(0.001f, AvgMs), StatsWorstFrameMs);
+			StatsAccumulator = 0.f;
+			StatsFrames = 0;
+			StatsWorstFrameMs = 0.f;
+		}
+	}
+
 	if (UDivestanSaveSubsystem* Save = GetGameInstance() ? GetGameInstance()->GetSubsystem<UDivestanSaveSubsystem>() : nullptr)
 	{
 		Save->AddPlayTime(DeltaSeconds);
@@ -160,6 +189,10 @@ void ADivestanGameMode::Tick(float DeltaSeconds)
 
 bool ADivestanGameMode::ShouldShowMainMenu() const
 {
+	if (FParse::Param(FCommandLine::Get(), TEXT("SkipMainMenu")))
+	{
+		return false;
+	}
 	if (const UDivestanSaveSubsystem* Save = GetGameInstance() ? GetGameInstance()->GetSubsystem<UDivestanSaveSubsystem>() : nullptr)
 	{
 		return !Save->ShouldSkipMainMenu();

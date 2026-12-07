@@ -1,8 +1,10 @@
 # Divestan — Unreal generated + local content
 Binaries/
+Build/
 DerivedDataCache/
 Intermediate/
 Saved/
+Dist/
 .vs/
 .vscode/
 *.sln
@@ -22,5 +24,7 @@ __pycache__/
 *.pyc
 
 # Don't commit local saves / logs
-Saved/Logs/
-Saved/SaveGames/
+Saved/
+Dist/Logs/
+Saved/
+Dist/SaveGames/

@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 #include "CoreMinimal.h"
 #include "GameFramework/PlayerController.h"
@@ -51,6 +51,9 @@ public:
 
 protected:
 	void HandleEscapeMenu();
+	void HandleConfirm();
+	void InitializeUI();
+	void LogHudGeometry();
 	void SetUIInputMode();
 	void SetGameInputMode();
 	void TearDownMenuWidgets();

@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 #include "CoreMinimal.h"
 #include "GameFramework/GameModeBase.h"
@@ -49,5 +49,8 @@ protected:
 
 	FTimerHandle ApplyStateTimer;
 	float PendingPlayTime = 0.f;
+	float StatsAccumulator = 0.f;
+	int32 StatsFrames = 0;
+	float StatsWorstFrameMs = 0.f;
 	bool bIntroShown = false;
 };

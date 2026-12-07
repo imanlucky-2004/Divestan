@@ -1,4 +1,4 @@
-#include "DivestanNoiseComponent.h"
+﻿#include "DivestanNoiseComponent.h"
 
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/Actor.h"
@@ -116,7 +116,7 @@ void UDivestanNoiseComponent::UpdateSurface()
 	}
 }
 
-float UDivestanNoiseComponent::ComputeMovementLoudness(float Speed, bool bCrouching) const
+float UDivestanNoiseComponent::ComputeMovementLoudness(float Speed, bool bCrouching)
 {
 	float Loudness = FMath::Clamp(Speed / 380.f, 0.12f, 1.45f);
 	Loudness *= SurfaceMultiplier;

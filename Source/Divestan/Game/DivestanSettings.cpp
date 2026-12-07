@@ -3,6 +3,7 @@
 #include "GameFramework/GameUserSettings.h"
 #include "Engine/Engine.h"
 #include "HAL/IConsoleManager.h"
+#include "Misc/CommandLine.h"
 #include "Divestan.h"
 
 namespace
@@ -73,7 +74,8 @@ void UDivestanSettingsLibrary::ApplyAll(const FDivestanSettings& Settings)
 	if (UGameUserSettings* GUS = GEngine ? GEngine->GetGameUserSettings() : nullptr)
 	{
 		GUS->SetScreenResolution(FIntPoint(Settings.ResolutionX, Settings.ResolutionY));
-		GUS->SetFullscreenMode(Settings.bFullscreen ? EWindowMode::Fullscreen : EWindowMode::WindowedFullscreen);
+		const bool bForceFullscreen = FParse::Param(FCommandLine::Get(), TEXT("fullscreen"));
+		GUS->SetFullscreenMode((Settings.bFullscreen || bForceFullscreen) ? EWindowMode::WindowedFullscreen : EWindowMode::Windowed);
 		GUS->SetVSyncEnabled(Settings.bVSync);
 		GUS->SetFrameRateLimit(static_cast<float>(FMath::Max(30, Settings.FrameLimit)));
 		GUS->ApplyResolutionSettings(false);

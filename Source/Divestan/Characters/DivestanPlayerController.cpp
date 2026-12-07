@@ -14,6 +14,7 @@
 #include "Engine/World.h"
 #include "Engine/LocalPlayer.h"
 #include "Components/InputComponent.h"
+#include "Framework/Application/SlateApplication.h"
 
 ADivestanPlayerController::ADivestanPlayerController()
 {
@@ -24,19 +25,61 @@ void ADivestanPlayerController::BeginPlay()
 {
 	Super::BeginPlay();
 
-	HUDWidget = CreateWidget<UDivestanHUDWidget>(this, UDivestanHUDWidget::StaticClass());
+	SetGameInputMode();
+
+	// The game viewport is not guaranteed to exist during the first BeginPlay
+	// frame (especially in standalone -game). Build the UI shortly after.
+	FTimerHandle UIHandle;
+	GetWorldTimerManager().SetTimer(UIHandle, this, &ADivestanPlayerController::InitializeUI, 0.35f, false);
+}
+
+void ADivestanPlayerController::InitializeUI()
+{
+	if (!HUDWidget)
+	{
+		HUDWidget = CreateWidget<UDivestanHUDWidget>(this, UDivestanHUDWidget::StaticClass());
+	}
 	if (HUDWidget)
 	{
-		HUDWidget->AddToViewport(0);
+		HUDWidget->AddToViewport(10);
+		UE_LOG(LogDivestan, Log, TEXT("HUD created"));
+		UE_LOG(LogDivestan, Log, TEXT("HUD added visible=%s"), HUDWidget->IsVisible() ? TEXT("yes") : TEXT("no"));
+	}
+	else
+	{
+		UE_LOG(LogDivestan, Error, TEXT("HUD creation failed"));
 	}
 
-	SetGameInputMode();
+	FTimerHandle GeoHandle;
+	GetWorldTimerManager().SetTimer(GeoHandle, this, &ADivestanPlayerController::LogHudGeometry, 2.f, false);
 
 	if (ADivestanGameMode* GM = Cast<ADivestanGameMode>(UGameplayStatics::GetGameMode(this)))
 	{
 		if (GM->ShouldShowMainMenu())
 		{
 			ShowMainMenu();
+		}
+	}
+}
+
+void ADivestanPlayerController::LogHudGeometry()
+{
+	if (HUDWidget)
+	{
+		const FVector2D Cached = HUDWidget->GetCachedGeometry().GetLocalSize();
+		const FVector2D Absolute = HUDWidget->GetCachedGeometry().GetAbsoluteSize();
+		const FVector2D Desired = HUDWidget->GetDesiredSize();
+		UE_LOG(LogDivestan, Log, TEXT("HUD geometry cached=%.0fx%.0f absolute=%.0fx%.0f desired=%.0fx%.0f"), Cached.X, Cached.Y, Absolute.X, Absolute.Y, Desired.X, Desired.Y);
+		if (GEngine && GEngine->GameViewport)
+		{
+			FVector2D ViewportSize = FVector2D::ZeroVector;
+			GEngine->GameViewport->GetViewportSize(ViewportSize);
+			UE_LOG(LogDivestan, Log, TEXT("GameViewport size=%.0fx%.0f"), ViewportSize.X, ViewportSize.Y);
+			if (GEngine->GameViewport->Viewport)
+			{
+				const FIntPoint RHI = GEngine->GameViewport->Viewport->GetSizeXY();
+				UE_LOG(LogDivestan, Log, TEXT("RHI viewport=%dx%d"), RHI.X, RHI.Y);
+			}
 		}
 	}
 }
@@ -48,6 +91,8 @@ void ADivestanPlayerController::SetupInputComponent()
 	if (InputComponent)
 	{
 		InputComponent->BindKey(EKeys::Escape, IE_Pressed, this, &ADivestanPlayerController::HandleEscapeMenu);
+		InputComponent->BindKey(EKeys::Enter, IE_Pressed, this, &ADivestanPlayerController::HandleConfirm);
+		InputComponent->BindKey(EKeys::SpaceBar, IE_Pressed, this, &ADivestanPlayerController::HandleConfirm);
 	}
 }
 
@@ -80,6 +125,19 @@ void ADivestanPlayerController::HandleEscapeMenu()
 	TogglePauseMenu();
 }
 
+void ADivestanPlayerController::HandleConfirm()
+{
+	if (bMainMenuOpen)
+	{
+		StartNewGame();
+		return;
+	}
+	if (bDeathOpen)
+	{
+		LoadLastCheckpoint();
+	}
+}
+
 void ADivestanPlayerController::ShowMainMenu()
 {
 	if (bMainMenuOpen)
@@ -94,6 +152,11 @@ void ADivestanPlayerController::ShowMainMenu()
 	if (MainMenuWidget)
 	{
 		MainMenuWidget->AddToViewport(10);
+		if (HUDWidget)
+		{
+			HUDWidget->SetVisibility(ESlateVisibility::Collapsed);
+		}
+		UE_LOG(LogDivestan, Log, TEXT("Main menu shown"));
 		bMainMenuOpen = true;
 		SetUIInputMode();
 		UpdatePauseState();
