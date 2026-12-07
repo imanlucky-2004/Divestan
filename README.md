@@ -40,7 +40,7 @@
 | GPU | NVIDIA GeForce MX330 (۲GB) + Intel Iris Xe |
 | درایور | NVIDIA 32.0.15.8253 |
 | فضای آزاد M: | ۱۰۴ گیگابایت |
-| Unreal Engine | **5.8.4** (CL 58902052) — `M:\Unreal.Engine-v5.8.4-Compiled_www.P30Day.ir\UE_5.8` |
+| Unreal Engine | **5.8.4** (CL 58902052) — مسیر نصب محلی (نمونه: `M:\UE_5.8`) |
 | Visual Studio | Build Tools 2026 18.7.2 — MSVC 14.51.36231 |
 | Windows SDK | 10.0.26100 |
 
@@ -60,10 +60,10 @@ M:\Divestan\Dist\Windows\Divestan.exe
 
 ### بازسازی از سورس
 ```powershell
-powershell -ExecutionPolicy Bypass -File Tools\Setup.ps1 -EnginePath "M:\Unreal.Engine-v5.8.4-Compiled_www.P30Day.ir\UE_5.8"
-powershell -ExecutionPolicy Bypass -File Tools\ContentPipeline.ps1 -EnginePath "M:\Unreal.Engine-v5.8.4-Compiled_www.P30Day.ir\UE_5.8"
-powershell -ExecutionPolicy Bypass -File Tools\RunGame.ps1 -EnginePath "M:\Unreal.Engine-v5.8.4-Compiled_www.P30Day.ir\UE_5.8"
-powershell -ExecutionPolicy Bypass -File Tools\Cook.ps1 -EnginePath "M:\Unreal.Engine-v5.8.4-Compiled_www.P30Day.ir\UE_5.8"
+powershell -ExecutionPolicy Bypass -File Tools\Setup.ps1 -EnginePath "M:\UE_5.8"
+powershell -ExecutionPolicy Bypass -File Tools\ContentPipeline.ps1 -EnginePath "M:\UE_5.8"
+powershell -ExecutionPolicy Bypass -File Tools\RunGame.ps1 -EnginePath "M:\UE_5.8"
+powershell -ExecutionPolicy Bypass -File Tools\Cook.ps1 -EnginePath "M:\UE_5.8"
 ```
 
 گزینه‌های توسعه (روی هر دو بیلد ادیتور و بسته):

@@ -28,3 +28,6 @@ Saved/
 Dist/Logs/
 Saved/
 Dist/SaveGames/
+
+# Epic engine source backups stay local (Unreal EULA)
+Tools/EnginePatches/UE_5.8.4/

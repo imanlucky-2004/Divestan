@@ -2,7 +2,7 @@
 
 ## چرا؟
 
-نسخهٔ نصب‌شدهٔ موتور (Installed Build) در `M:\Unreal.Engine-v5.8.4-Compiled_www.P30Day.ir\UE_5.8` است. ماژول `SwarmInterface` در بیلد ویندوز به **NETFXSDK** (NET Framework 4.6+) نیاز دارد و در نبود آن، UnrealBuildTool با خطای زیر متوقف می‌شود:
+نسخهٔ نصب‌شدهٔ موتور (Installed Build) در `M:\UE_5.8` است. ماژول `SwarmInterface` در بیلد ویندوز به **NETFXSDK** (NET Framework 4.6+) نیاز دارد و در نبود آن، UnrealBuildTool با خطای زیر متوقف می‌شود:
 
 ```text
 Unable to instantiate module 'SwarmInterface': Could not find NetFxSDK install dir;
@@ -30,7 +30,7 @@ SwarmInterface.cpp.orig
 بیلد نصب‌شده، `Engine/Intermediate/Build/BuildRules/UE5Rules.dll` را «installed» می‌داند و Build.cs جدید را نادیده می‌گیرد. برای اعمال پچ یک‌بار:
 
 ```powershell
-$ue = "M:\Unreal.Engine-v5.8.4-Compiled_www.P30Day.ir\UE_5.8"
+$ue = "M:\UE_5.8"
 $marker = "$ue\Engine\Build\InstalledBuild.txt"
 Set-ItemProperty $marker -Name IsReadOnly -Value $false
 Rename-Item $marker "InstalledBuild.txt.bak"

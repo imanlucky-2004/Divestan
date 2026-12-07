@@ -23,7 +23,7 @@ if (-not $Engine) {
     Write-Host "Unreal Engine was not found." -ForegroundColor Yellow
     Write-Host "Install Unreal Engine 5.8.x (a compiled installed build is already present on M:)." -ForegroundColor Yellow
     Write-Host "Estimated space: engine 45-60 GB + project derived data 15-30 GB + package 5-8 GB."
-    Write-Host "Then re-run this script with: -EnginePath 'M:\Unreal.Engine-v5.8.4-Compiled_www.P30Day.ir\UE_5.8'"
+    Write-Host "Then re-run this script with: -EnginePath 'M:\UE_5.8'"
     exit 2
 }
 
