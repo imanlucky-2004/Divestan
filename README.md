@@ -66,6 +66,9 @@ powershell -ExecutionPolicy Bypass -File Tools\RunGame.ps1 -EnginePath "M:\UE_5.
 powershell -ExecutionPolicy Bypass -File Tools\Cook.ps1 -EnginePath "M:\UE_5.8"
 ```
 
+
+> **نکتهٔ مخزن عمومی:** بستهٔ `Dist/` و فایل‌های باینری موتور در گیت منتشر نشده‌اند؛ فقط سورس، محتوا و مستندات موجودند. اگر هنگام بازکردن پروژه از شما نسخهٔ موتور پرسیده شد، نسخهٔ **5.8.x** نصب‌شدهٔ خود را انتخاب کنید.
+
 گزینه‌های توسعه (روی هر دو بیلد ادیتور و بسته):
 
 | سوییچ | کار |

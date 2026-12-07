@@ -18,7 +18,7 @@ this will prevent SwarmInterface from installing.
 | `Engine/Source/Editor/SwarmInterface/SwarmInterface.Build.cs` | در شاخهٔ Win64 به‌جای الزام `NetFxSdkDir`، `bHasSwarm = false` می‌شود؛ مسیرهای include/lib حذف شدند. |
 | `Engine/Source/Editor/SwarmInterface/Private/SwarmInterface.cpp` | `#include <metahost.h>` و `#pragma comment(lib, "mscoree.lib")` حذف؛ بدنهٔ `InitSwarmInterfaceManaged` به `return false;` تبدیل شد. |
 
-نسخهٔ اصلی هر دو فایل در `Tools/EnginePatches/UE_5.8.4/` نگه داشته شده است:
+نسخهٔ اصلی هر دو فایل به‌صورت محلی در `Tools/EnginePatches/UE_5.8.4/` نگه داشته شده است. این دو فایل، سورس دارای حق نشر Epic هستند و **در مخزن عمومی منتشر نشده‌اند** (فقط فایل README پچ در گیت است):
 
 ```text
 SwarmInterface.Build.cs.orig
